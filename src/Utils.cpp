@@ -298,7 +298,7 @@ void SpotifySearch::Utils::goToLevelSelect(const std::string& songHash) {
 
         auto soloFreePlayFlowCoordinator = BSML::Helpers::GetDiContainer()->Resolve<SoloFreePlayFlowCoordinator*>();
         soloFreePlayFlowCoordinator->Setup(state);
-        SafePtrUnity<UnityEngine::GameObject> songSelectButton = UnityEngine::GameObject::Find("SoloButton").unsafePtr();
+        safe_ptr<UnityW<UnityEngine::GameObject>> songSelectButton = UnityEngine::GameObject::Find("SoloButton");
         if (!songSelectButton) {
             songSelectButton = UnityEngine::GameObject::Find("Wrapper/BeatmapWithModifiers/BeatmapSelection/EditButton");
         }
@@ -337,8 +337,8 @@ void dumpViewHierarchy(UnityW<UnityEngine::Transform> root, int depth) {
 
     // Print attached components
     auto comps = go->GetComponents<UnityEngine::Component*>();
-    for (int i = 0; i < comps->get_Length(); i++) {
-        auto comp = comps->_values[i];
+    for (int i = 0; i < comps.size(); i++) {
+        auto comp = comps[i];
         if (!comp) continue;
         auto type = comp->GetType();
 
@@ -348,13 +348,13 @@ void dumpViewHierarchy(UnityW<UnityEngine::Transform> root, int depth) {
             std::string(type->get_FullName()),
             static_cast<void*>(comp));
 
-        if (auto behavior = il2cpp_utils::try_cast<UnityEngine::Behaviour>(comp)) {
-            line.append(std::format(" (enabled = {})", (*behavior)->get_enabled()));
+        if (auto behavior = i2c::try_cast<UnityEngine::Behaviour*>(comp)) {
+            line.append(std::format(" (enabled = {})", behavior->get_enabled()));
         }
-        if (auto canvasGroup = il2cpp_utils::try_cast<UnityEngine::CanvasGroup>(comp)) {
+        if (auto canvasGroup = i2c::try_cast<UnityEngine::CanvasGroup*>(comp)) {
             line.append(std::format(
                 " (alpha = {})",
-                (*canvasGroup)->get_alpha()
+                canvasGroup->get_alpha()
             ));
         }
 
@@ -369,11 +369,12 @@ void dumpViewHierarchy(UnityW<UnityEngine::Transform> root, int depth) {
 
 void dumpAllSprites() {
     auto sprites = UnityEngine::Resources::FindObjectsOfTypeAll<UnityEngine::Sprite*>();
-    SpotifySearch::Log.info("SPRITE LEN: {}", sprites->get_Length());
-    for (int i = 0; i < sprites->get_Length(); i++) {
-        auto s = sprites->_values[i];
-        if (s && !s->get_name()->IsNullOrEmpty(s->get_name())) {
-            SpotifySearch::Log.info("SPRITE NAME: {}", s->get_name());
+    SpotifySearch::Log.info("SPRITE LEN: {}", sprites.size());
+    for (int i = 0; i < sprites.size(); i++) {
+        auto s = sprites[i];
+        auto name = s->get_name();
+        if (s && name && !name.empty()) {
+            SpotifySearch::Log.info("SPRITE NAME: {}", std::string(name));
         }
     }
 }

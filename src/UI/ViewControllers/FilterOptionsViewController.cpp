@@ -38,7 +38,7 @@ void FilterOptionsViewController::PostParse() {
     difficultyDropdown_->dropdown->ReloadData();
 
     // Check the saved filter
-    selectedDifficultyString_ = getConfig().config["filter"]["difficulty"].GetString();
+    selectedDifficultyString_ = getModConfig().Filter.GetValue().difficulty;
 }
 
 void FilterOptionsViewController::onFilterChanged() {
@@ -48,8 +48,9 @@ void FilterOptionsViewController::onFilterChanged() {
     std::thread([this](){
         BSML::MainThreadScheduler::Schedule([this](){
             // Save to config
-            getConfig().config["filter"]["difficulty"].SetString(selectedDifficultyString_, getConfig().config.GetAllocator());
-            getConfig().Write();
+            auto filter = getModConfig().Filter.GetValue();
+            filter.difficulty = std::string(selectedDifficultyString_);
+            getModConfig().Filter.SetValue(filter);
 
             // Difficulty
             customSongFilter_.difficulties_.clear();

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "beatsaber-hook/shared/config/config-utils.hpp"
+#include "config-utils/shared/config-utils.hpp"
 
 namespace SpotifySearch {
 
@@ -8,9 +8,14 @@ namespace SpotifySearch {
 // the modloader upon startup
 static modloader::ModInfo modInfo{MOD_ID, VERSION, 0};
 
-// Define these functions here so that we can easily read configuration and
-// log information from other files
-Configuration& getConfig();
+struct SearchFilter {
+    std::string difficulty;
+};
+
+DECLARE_CONFIG(ModConfig) {
+    CONFIG_VALUE(Filter, SearchFilter, "filter", SearchFilter{"Normal"});
+    CONFIG_VALUE(RequirePassword, bool, "requirePassword", false);
+};
 
 std::filesystem::path getDataDirectory();
 

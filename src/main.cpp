@@ -16,13 +16,14 @@
 #include "UI/ViewControllers/SettingsViewController.hpp"
 #include "main.hpp"
 
+#include "_config.hpp"
+
 using SpotifySearch::UI::FlowCoordinators::SpotifySearchFlowCoordinator;
 using namespace SpotifySearch;
 
 // Called at the early stages of game loading
 MOD_EXTERN_FUNC void setup(CModInfo* info) noexcept {
     *info = modInfo.to_c();
-    getConfig().Load();
 
     try {
         std::filesystem::rename("/sdcard/ModData/com.beatgames.beatsaber/logs2/spotify-search.log", "/sdcard/ModData/com.beatgames.beatsaber/logs2/spotify-search.1.log");
@@ -55,42 +56,41 @@ MOD_EXTERN_FUNC void setup(CModInfo* info) noexcept {
         SpotifySearch::Log.info("Logcat thread stopped!");
     }).detach();
 
-    if (!getConfig().config.HasMember("filter")) {
-        rapidjson::Value filterJson;
-        filterJson.SetObject();
-        getConfig().config.AddMember("filter", filterJson, getConfig().config.GetAllocator());
-    }
-    if (!getConfig().config["filter"].HasMember("difficulty")) {
-        getConfig().config["filter"].AddMember("difficulty", "Normal", getConfig().config.GetAllocator());
-    }
+    // Migrate pre-3.0 config: if the stored config is missing the "requirePassword" key, the user just updated to
+    // this version. By default this should be enabled, but if they already have an unencrypted token stored, let's
+    // just set it to false to keep it in sync.
+    // We must inspect the raw file BEFORE initializing the new config system, since Init() re-saves the file with
+    // the default value for any missing key.
+    const std::string configPath = get_config_path(modInfo);
+    const bool hasRequirePassword = fileexists(configPath) && readfile(configPath).contains("requirePassword");
 
-    if (!getConfig().config.HasMember("requirePassword")) {
-        // If the config doesn't contain this key, it means the user just updated to this version. By default, this
-        // should be enabled, but if the user is updating and already has an unencrypted token stored, let's just
-        // set this to false to keep it in sync. They can add a PIN in the settings if they want.
+    // Initialize the config system (loads an existing config file, or creates and saves a default one).
+    getModConfig().Init(modInfo);
+
+    if (!hasRequirePassword) {
         SpotifySearch::Log.warn("Config was missing key: requirePassword");
-        bool didSetValue = false;
+        bool authenticated = false;
         if (!SpotifySearch::spotifyClient) {
             SpotifySearch::spotifyClient = std::make_shared<spotify::Client>();
             try {
                 SpotifySearch::spotifyClient->login(spotify::Client::getAuthTokenPath());
                 if (SpotifySearch::spotifyClient->isAuthenticated()) {
                     SpotifySearch::Log.info("User is already authenticated. Setting requirePassword = false");
-                    getConfig().config.AddMember("requirePassword", false, getConfig().config.GetAllocator());
-                    didSetValue = true;
+                    authenticated = true;
                 }
             } catch (const std::exception& exception) {
                 SpotifySearch::Log.warn("Failed to authenticate: {}", exception.what());
             }
         }
 
-        if (!didSetValue) {
+        if (!authenticated) {
             SpotifySearch::Log.info("Could not authenticate. Setting requirePassword = true");
-            getConfig().config.AddMember("requirePassword", true, getConfig().config.GetAllocator());
         }
-    }
 
-    getConfig().Write();
+        // If the user already has an unencrypted token stored, keep it working by not
+        // requiring a PIN. Otherwise default to requiring one.
+        getModConfig().RequirePassword.SetValue(!authenticated);
+    }
 }
 
 MAKE_HOOK_MATCH(
@@ -116,7 +116,7 @@ MAKE_HOOK_MATCH(
     // Return to the Spotify Search flow coordinator
     if (SpotifySearch::returnToSpotifySearch) {
         auto currentFlowCoordinator = BSML::Helpers::GetMainFlowCoordinator()->YoungestChildFlowCoordinatorOrSelf();
-        UnityW<SpotifySearch::UI::FlowCoordinators::SpotifySearchFlowCoordinator> spotifySearchFlowCoordinator = UnityEngine::Resources::FindObjectsOfTypeAll<SpotifySearch::UI::FlowCoordinators::SpotifySearchFlowCoordinator*>()->FirstOrDefault();
+        UnityW<SpotifySearch::UI::FlowCoordinators::SpotifySearchFlowCoordinator> spotifySearchFlowCoordinator = UnityEngine::Resources::FindObjectsOfTypeAll<SpotifySearch::UI::FlowCoordinators::SpotifySearchFlowCoordinator*>().front_or_default();
         if (spotifySearchFlowCoordinator) {
             currentFlowCoordinator->PresentFlowCoordinator(spotifySearchFlowCoordinator, nullptr, HMUI::ViewController::AnimationDirection::Horizontal, true, false);
         }
@@ -138,9 +138,9 @@ void SpotifySearch::openSpotifySearchFlowCoordinator() {
 
 // Called later on in the game loading - a good time to install function hooks
 MOD_EXTERN_FUNC void late_load() noexcept {
-    il2cpp_functions::Init();
+    i2c::functions::initialize();
 
-    // make sure this is after il2cpp_functions::Init()
+    // make sure this is after i2c::functions::initialize()
     BSML::Init();
 
     // Register custom types

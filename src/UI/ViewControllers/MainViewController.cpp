@@ -517,7 +517,7 @@ void MainViewController::setSelectedSongUi(const SongDetailsCache::Song* const s
         previewSongAuthorTextView_->set_text("-");
 
         // Loading sprite
-        const UnityW<UnityEngine::Sprite> placeholderSprite = Utils::getAlbumPlaceholderSprite();
+        UnityW<UnityEngine::Sprite> placeholderSprite = Utils::getAlbumPlaceholderSprite();
         previewSongImage_->set_sprite(placeholderSprite);
 
         // Song uploader
@@ -553,11 +553,11 @@ void MainViewController::setSelectedSongUi(const SongDetailsCache::Song* const s
     previewSongAuthorTextView_->set_text(song->songAuthorName());
 
     // Loading sprite
-    const UnityW<UnityEngine::Sprite> placeholderSprite = Utils::getAlbumPlaceholderSprite();
+    UnityW<UnityEngine::Sprite> placeholderSprite = Utils::getAlbumPlaceholderSprite();
     previewSongImage_->set_sprite(placeholderSprite);
 
     // Load cover image
-    Utils::getCoverImageSprite(songHash, [this, songHash](const UnityW<UnityEngine::Sprite> sprite) {
+    Utils::getCoverImageSprite(songHash, [this, songHash](UnityW<UnityEngine::Sprite> sprite) {
         // Check if the selected song has changed
         if (!previewSong_ || previewSong_->hash() != songHash) {
             SpotifySearch::Log.warn("Cancelled sprite update");
@@ -795,7 +795,8 @@ void MainViewController::onSearchResultSelected(UnityW<HMUI::TableView> table, i
                     return;
                 }
                 try {
-                    UnityEngine::Object::Destroy(audioClip);
+                    UnityW<UnityEngine::AudioClip> clip = audioClip;
+                    UnityEngine::Object::Destroy(clip);
                 } catch (...) {
                     SpotifySearch::Log.error("Error destroying clip");
                 }

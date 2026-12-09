@@ -11,7 +11,7 @@ struct CustomSongFilter {
     CustomSongFilter() {
         try {
             // TODO: Better handling for "Any" difficulty
-            const std::string difficultyFilterString = getConfig().config["filter"]["difficulty"].GetString();
+            const std::string difficultyFilterString = getModConfig().Filter.GetValue().difficulty;
             difficulties_.push_back(Utils::getMapDifficultyFromString(difficultyFilterString));
         } catch (const std::exception& exception) {
             SpotifySearch::Log.error("CustomSongFilter constructor exception: {}", exception.what());

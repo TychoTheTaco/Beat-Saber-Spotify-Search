@@ -2,7 +2,7 @@
 
 #include "HMUI/FlowCoordinator.hpp"
 #include "HMUI/ViewController.hpp"
-#include "beatsaber-hook/shared/utils/il2cpp-utils.hpp"
+#include "beatsaber-hook/shared/types.hpp"
 #include "custom-types/shared/macros.hpp"
 
 #include "UI/ViewControllers/DownloadHistoryViewController.hpp"

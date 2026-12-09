@@ -13,7 +13,7 @@ using namespace SpotifySearch::UI;
 DEFINE_TYPE(SpotifySearch::UI, CustomSongTableViewCell);
 
 void CustomSongTableViewCell::ctor() {
-    INVOKE_BASE_CTOR(classof(HMUI::TableCell*));
+    INVOKE_BASE_CTOR(i2c::class_of<HMUI::TableCell*>());
 }
 
 void CustomSongTableViewCell::OnDestroy() {
@@ -74,12 +74,11 @@ void CustomSongTableViewCell::setSong(const SongDetailsCache::Song* const song) 
     upvoteRatioTextView_->set_text(upvoteRatioText);
 
     // Loading sprite
-    const UnityW<UnityEngine::Sprite> placeholderSprite = Utils::getAlbumPlaceholderSprite();
-    image_->set_sprite(placeholderSprite);
+    image_->set_sprite(Utils::getAlbumPlaceholderSprite());
 
     // Load cover image
     const std::string songHash = song_->hash();
-    Utils::getCoverImageSprite(songHash, [this, songHash](const UnityW<UnityEngine::Sprite> sprite) {
+    Utils::getCoverImageSprite(songHash, [this, songHash](UnityW<UnityEngine::Sprite> sprite) {
         // Check if the selected song has changed
         if (!song_ || song_->hash() != songHash) {
             SpotifySearch::Log.warn("Cancelled sprite update");

@@ -89,13 +89,29 @@ def stop_app(app_id: str):
         logger.error(process.stdout.decode('utf-8'))
 
 
+def get_main_activity(app_id: str) -> str | None:
+    process = adb_shell([
+        'cmd',
+        'package',
+        'resolve-activity',
+        '--brief',
+        app_id
+    ])
+    return process.stdout.decode('utf-8').strip().splitlines()[-1].split(app_id + '/')[-1]
+
+
 def start_app(app_id: str):
+    main_activity = get_main_activity(app_id)
     process = adb_shell([
         'am',
         'start',
-        'com.beatgames.beatsaber/com.unity3d.player.UnityPlayerActivity'
+        f'{app_id}/{main_activity}'
     ])
-    if process.returncode != 0:
+    is_failure = (process.returncode != 0)
+    if 'error' in process.stdout.decode('utf-8').lower():
+        is_failure = True
+
+    if is_failure:
         logger.error(f'Failed to start app: {app_id}')
         logger.error(process.stdout.decode('utf-8'))
 

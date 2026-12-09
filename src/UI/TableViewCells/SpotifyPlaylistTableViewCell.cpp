@@ -10,7 +10,7 @@ DEFINE_TYPE(SpotifySearch::UI, SpotifyPlaylistTableViewCell);
 using namespace SpotifySearch::UI;
 
 void SpotifyPlaylistTableViewCell::ctor() {
-    INVOKE_BASE_CTOR(classof(HMUI::TableCell*));
+    INVOKE_BASE_CTOR(i2c::class_of<HMUI::TableCell*>());
     playlist_ = nullptr;
 }
 
@@ -43,17 +43,15 @@ void SpotifyPlaylistTableViewCell::setPlaylist(const spotify::Playlist& playlist
 
     // Loading sprite
     if (playlist_->id == spotify::PLAYLIST_ID_LIKED_SONGS) {
-        const UnityW<UnityEngine::Sprite> placeholderSprite = Utils::getLikedSongsPlaylistPlaceholderSprite();
-        image_->set_sprite(placeholderSprite);
+        image_->set_sprite(Utils::getLikedSongsPlaylistPlaceholderSprite());
     } else {
-        const UnityW<UnityEngine::Sprite> placeholderSprite = Utils::getPlaylistPlaceholderSprite();
-        image_->set_sprite(placeholderSprite);
+        image_->set_sprite(Utils::getPlaylistPlaceholderSprite());
     }
 
     // Load cover image
     if (!playlist_->imageUrl.empty()) {
         const std::string playlistId = playlist_->id;
-        Utils::getImageAsSprite(playlist_->imageUrl, [this, playlistId](const UnityW<UnityEngine::Sprite> sprite) {
+        Utils::getImageAsSprite(playlist_->imageUrl, [this, playlistId](UnityW<UnityEngine::Sprite> sprite) {
             // Check if the selected song has changed
             if (!playlist_ || playlist_->id != playlistId) {
                 SpotifySearch::Log.warn("Cancelled sprite update");

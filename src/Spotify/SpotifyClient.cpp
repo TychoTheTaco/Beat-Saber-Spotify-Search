@@ -154,8 +154,6 @@ bool spotify::Client::login(const std::string& clientId, const std::string& clie
 }
 
 void spotify::Client::refreshAccessToken2() {
-    SpotifySearch::Log.debug("");
-
     const std::string data = std::format("grant_type=refresh_token&refresh_token={}", refreshToken_);
 
     const auto response = WebUtils::Post<WebUtils::JsonResponse>(

@@ -4,6 +4,9 @@
 # Python virtual environment
 venv/
 
+# Python bytecode
+__pycache__/
+
 # External dependencies
 /extern/
 
@@ -11,6 +14,7 @@ venv/
 /include/assets.hpp
 mod.json
 qpm_defines.cmake
+ndkpath.txt
 
 # Crash dump
 crash.txt

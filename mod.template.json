@@ -6,7 +6,7 @@
   "modloader": "Scotland2",
   "author": "Tycho Bellers",
   "packageId": "com.beatgames.beatsaber",
-  "packageVersion": "1.40.8_7379",
+  "packageVersion": "1.45.3_30054",
   "description": "Access your Spotify playlists and quickly search for matching custom maps!",
   "version": "${version}",
   "dependencies": [],

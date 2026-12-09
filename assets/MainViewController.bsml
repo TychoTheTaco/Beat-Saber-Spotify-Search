@@ -93,7 +93,7 @@
             <text id="previewSongNameTextView_" align="Center" word-wrapping="false" overflow-mode="Ellipsis"/>
             <text id="previewSongAuthorTextView_" font-size="3" align="Center" word-wrapping="false" overflow-mode="Ellipsis"/>
         </vertical>
-        <image id="previewSongImage_" image-color="white" src="UI/Skin/Background" preserve-aspect="true" pref-width="30" pref-height="30"/>
+        <image id="previewSongImage_" image-color="white" preserve-aspect="true" pref-width="30" pref-height="30"/>
         <horizontal child-expand-width="true" pad-top="2">
             <vertical pref-width="20">
                 <text font-size="3" color='#AAA' text="Uploader" overflow-mode="Truncate" word-wrapping="false" font-align="Right"/>

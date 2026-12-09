@@ -5,12 +5,14 @@
 #include <openssl/rsa.h>
 #include <openssl/x509.h>
 
-#include "beatsaber-hook/shared/utils/il2cpp-utils.hpp"
-#include "beatsaber-hook/shared/utils/typedefs-string.hpp"
+#include "beatsaber-hook/shared/utils.hpp"
+#include "beatsaber-hook/shared/types.hpp"
 #include "bsml/shared/BSML.hpp"
 #include "bsml/shared/Helpers/getters.hpp"
 #include <bsml/shared/BSML/Components/ButtonIconImage.hpp>
 #include <jni.h>
+#include "UnityEngine/GUIUtility.hpp"
+#include "UnityEngine/Application.hpp"
 
 #include "assets.hpp"
 #include "Log.hpp"
@@ -176,14 +178,12 @@ void SpotifyLoginViewController::onAuthorizationCodeReceived(const std::string& 
 }
 
 void SpotifyLoginViewController::onPasteClientIdButtonClicked() {
-    static auto UnityEngine_GUIUtility_get_systemCopyBuffer = il2cpp_utils::resolve_icall<StringW>("UnityEngine.GUIUtility::get_systemCopyBuffer");
-    const std::string text = UnityEngine_GUIUtility_get_systemCopyBuffer();
+    const std::string text = UnityEngine::GUIUtility::get_systemCopyBuffer();
     clientIdTextField_->set_text(text);
 }
 
 void SpotifyLoginViewController::onPasteClientSecretButtonClicked() {
-    static auto UnityEngine_GUIUtility_get_systemCopyBuffer = il2cpp_utils::resolve_icall<StringW>("UnityEngine.GUIUtility::get_systemCopyBuffer");
-    const std::string text = UnityEngine_GUIUtility_get_systemCopyBuffer();
+    const std::string text = UnityEngine::GUIUtility::get_systemCopyBuffer();
     clientSecretTextField_->set_text(text);
 }
 
@@ -310,8 +310,7 @@ void SpotifyLoginViewController::onLoginButtonClicked() {
     // Open web browser
     const std::string url = httplib::append_query_params("https://accounts.spotify.com/authorize", queryParams);
     try {
-        static auto UnityEngine_Application_OpenURL = il2cpp_utils::resolve_icall<void, StringW>("UnityEngine.Application::OpenURL");
-        UnityEngine_Application_OpenURL(url);
+        UnityEngine::Application::OpenURL(url);
     } catch (const std::exception& exception) {
         SpotifySearch::Log.error("Failed to open web browser: {}", exception.what());
     }

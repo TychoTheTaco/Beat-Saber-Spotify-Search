@@ -164,7 +164,7 @@ Playlist getPlaylistFromJson(const rapidjson::Value& json) {
             const auto& imagesJson = json["images"].GetArray();
             const std::vector<Image> images = getImagesFromJson(imagesJson);
 
-            // Find smallest image
+            // Find the smallest image
             if (!images.empty()) {
                 const Image smallestImage = getSmallestImage(images);
                 playlist.imageUrl = smallestImage.url;

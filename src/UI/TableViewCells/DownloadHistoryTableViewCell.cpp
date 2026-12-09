@@ -15,7 +15,7 @@ using namespace GlobalNamespace;
 DEFINE_TYPE(SpotifySearch::UI, DownloadHistoryTableViewCell);
 
 void DownloadHistoryTableViewCell::ctor() {
-    INVOKE_BASE_CTOR(classof(HMUI::TableCell*));
+    INVOKE_BASE_CTOR(i2c::class_of<HMUI::TableCell*>());
     downloadHistoryItem_ = nullptr;
     guard_ = std::make_shared<bool>(true);
 }
@@ -53,14 +53,14 @@ void DownloadHistoryTableViewCell::setDownloadHistoryItem(const std::shared_ptr<
     uploaderNameTextView_->set_text(song->uploaderName());
 
     // Loading sprite
-    const UnityW<UnityEngine::Sprite> placeholderSprite = Utils::getAlbumPlaceholderSprite();
+    UnityW<UnityEngine::Sprite> placeholderSprite = Utils::getAlbumPlaceholderSprite();
     image_->set_sprite(placeholderSprite);
 
     // Load cover image
     const std::string songHash = song->hash();
     const std::weak_ptr<DownloadHistoryItem> weakDownloadHistoryItem = downloadHistoryItem_;
     std::weak_ptr<bool> weakGuard = guard_;
-    Utils::getCoverImageSprite(songHash, [this, weakGuard, songHash, weakDownloadHistoryItem](const UnityW<UnityEngine::Sprite> sprite) {
+    Utils::getCoverImageSprite(songHash, [this, weakGuard, songHash, weakDownloadHistoryItem](UnityW<UnityEngine::Sprite> sprite) {
         if (!weakGuard.lock()) {
             SpotifySearch::Log.warn("weakGuard was null!");
             return;

@@ -9,7 +9,7 @@ DEFINE_TYPE(SpotifySearch::UI, SpotifyTrackTableViewCell);
 using namespace SpotifySearch::UI;
 
 void SpotifyTrackTableViewCell::ctor() {
-    INVOKE_BASE_CTOR(classof(HMUI::TableCell*));
+    INVOKE_BASE_CTOR(i2c::class_of<HMUI::TableCell*>());
 }
 
 void SpotifyTrackTableViewCell::OnDestroy() {
@@ -47,13 +47,13 @@ void SpotifyTrackTableViewCell::setTrack(const spotify::PlaylistTrack& track) {
     trackArtistsTextView_->set_text(stringStream.str());
 
     // Loading sprite
-    const UnityW<UnityEngine::Sprite> placeholderSprite = Utils::getAlbumPlaceholderSprite();
+    UnityW<UnityEngine::Sprite> placeholderSprite = Utils::getAlbumPlaceholderSprite();
     image_->set_sprite(placeholderSprite);
 
     // Load cover image
     if (!track.album.url.empty()) {
         const std::string trackId = track.id;
-        Utils::getImageAsSprite(track.album.url, [this, trackId](const UnityW<UnityEngine::Sprite> sprite) {
+        Utils::getImageAsSprite(track.album.url, [this, trackId](UnityW<UnityEngine::Sprite> sprite) {
             // Check if the selected song has changed
             if (track_.id != trackId) {
                 SpotifySearch::Log.warn("Cancelled sprite update");
