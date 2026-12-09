@@ -3,6 +3,9 @@ name: Build
 on:
   - push
 
+env:
+  QPM_VERSION: "1.5.12"
+
 jobs:
   docker:
     runs-on: ubuntu-latest
@@ -18,15 +21,15 @@ jobs:
           # QPM
           TMP_DIR="/tmp/qpm"
           mkdir -p "$TMP_DIR"
-          curl -L "https://github.com/QuestPackageManager/QPM.CLI/releases/download/v1.5.8/qpm-linux-x64.zip" -o "$TMP_DIR/qpm.zip"
+          curl -L "https://github.com/QuestPackageManager/QPM.CLI/releases/download/v${QPM_VERSION}/qpm-linux-x64.zip" -o "$TMP_DIR/qpm.zip"
           unzip -o "$TMP_DIR/qpm.zip" -d "$TMP_DIR"
           QPM_BIN=$(find "$TMP_DIR" -type f -name qpm)
           chmod +x "$QPM_BIN"
           sudo ln -sf "$QPM_BIN" /usr/local/bin/qpm
           
           # NDK
-          qpm ndk download 27
-          NDK_PATH=$(qpm ndk list | grep -F "27." | awk '{print $3}')
+          qpm ndk resolve -d
+          NDK_PATH=$(cat ndkpath.txt)
           echo "ANDROID_NDK_HOME=$NDK_PATH" >> $GITHUB_ENV
 
       - name: Build
