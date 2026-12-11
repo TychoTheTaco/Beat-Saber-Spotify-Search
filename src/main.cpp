@@ -8,7 +8,6 @@
 #include "scotland2/shared/modloader.h"
 #include <bsml/shared/Helpers/creation.hpp>
 
-#include "BeatSaverUtils.hpp"
 #include "Configuration.hpp"
 #include "Log.hpp"
 #include "Spotify/SpotifyClient.hpp"
@@ -168,6 +167,6 @@ MOD_EXTERN_FUNC void late_load() noexcept {
         }
     }
 
-    // Initialize BeatSaver utils
-    SpotifySearch::BeatSaverUtils::getInstance().init();
+    // BeatSaverUtils resolves its regional CDN URL lazily on first preview request
+    // so offline startups never block or terminate inside noexcept late_load().
 }
