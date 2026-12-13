@@ -1,6 +1,8 @@
 #pragma once
 
+#include <mutex>
 #include <string>
+#include <string_view>
 
 namespace SpotifySearch {
 
@@ -14,8 +16,10 @@ class BeatSaverUtils {
     std::string getMP3PreviewDownloadUrl(const std::string& songHash);
 
     private:
-    static constexpr std::string_view BASE_API_URL{"https://api.beatsaver.com/"};
+    static constexpr std::string_view BASE_API_URL{"https://api.beatsaver.com"};
+    static constexpr std::string_view DEFAULT_CDN_URL{"https://cfcdn.beatsaver.com"};
 
+    std::mutex mutex_;
     std::string previewDownloadUrlPrefix_;
 
     /**
